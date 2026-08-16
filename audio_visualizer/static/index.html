@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Music Oscilloscope</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <canvas id="gl" aria-label="Live audio oscilloscope"></canvas>
+
+    <main class="overlay" id="overlay">
+      <section class="mini-meter crt-panel" aria-live="polite">
+        <div class="status-row">
+          <h1 id="state">Listening</h1>
+          <span class="status-divider">|</span>
+          <span id="mode">Quiet</span>
+          <span class="status-divider">|</span>
+          <span id="vizMode">Oscilloscope</span>
+          <span id="journeyLabel" hidden>Ember</span>
+          <button
+            class="panel-toggle"
+            id="desktopSettingsToggle"
+            type="button"
+            aria-label="Front panel"
+            aria-expanded="false"
+            aria-controls="settings"
+          >
+            ⚙
+          </button>
+        </div>
+        <div class="level-bar">
+          <span class="level-bar-label">Sig</span>
+          <div class="level-bar-track" aria-hidden="true">
+            <div class="level-bar-fill"></div>
+          </div>
+          <span id="level">0%</span>
+        </div>
+        <div class="track-readout" id="trackReadout" hidden>
+          <span class="track-label">Track</span>
+          <span class="track-text" id="trackText">No metadata</span>
+        </div>
+      </section>
+
+      <section class="settings-panel crt-panel" id="settings" aria-label="Visualizer settings">
+        <header class="library-header settings-header">
+          <div>
+            <span class="library-kicker">Visualizer</span>
+            <h2>Front Panel</h2>
+            <p class="library-meta">Display controls</p>
+          </div>
+          <button id="settingsClose" type="button" aria-label="Close front panel">×</button>
+        </header>
+        <div class="panel-body" id="panelBody">
+          <label class="setting">
+            <span>Mode</span>
+            <select id="modeSelect">
+              <option value="lissajous">Lissajous XY</option>
+              <option value="scope">1:1 Scope</option>
+              <option value="weave">Harmonic Weave</option>
+              <option value="ribbons">Spectral Ribbons</option>
+            </select>
+          </label>
+          <label class="setting">
+            <span>Sensitivity</span>
+            <input id="gain" type="range" min="0.25" max="3" step="0.05" value="1" />
+          </label>
+          <label class="setting">
+            <span>Intensity</span>
+            <input id="intensity" type="range" min="0.2" max="1.4" step="0.05" value="0.85" />
+          </label>
+          <label class="setting crt-setting">
+            <span>Persistence</span>
+            <input id="persistence" type="range" min="0" max="1" step="0.05" value="0.58" />
+          </label>
+          <label class="setting crt-setting">
+            <span>Focus</span>
+            <input id="focus" type="range" min="0" max="1" step="0.05" value="0.68" />
+          </label>
+          <label class="setting">
+            <span>Phosphor</span>
+            <select id="colorTemp">
+              <option value="green">P1 Green</option>
+              <option value="amber">P7 Amber</option>
+              <option value="blue">P11 Blue</option>
+              <option value="aged">Aged P1</option>
+              <option value="orange">P31 Orange</option>
+              <option value="white">P4 White</option>
+              <option value="purple">P39 Purple</option>
+              <option value="chroma">Chroma Neon</option>
+              <option value="vfd">VFD Cyan</option>
+              <option value="plasma">Plasma Rose</option>
+              <option value="reactive">Reactive Heat</option>
+            </select>
+          </label>
+          <label class="setting" id="deviceSetting">
+            <span>Input</span>
+            <select id="deviceSelect">
+              <option value="">Loading devices…</option>
+            </select>
+          </label>
+        </div>
+      </section>
+
+      <p class="help-hint crt-panel" id="helpHint">
+        M · mode &nbsp; S · front panel &nbsp; F · fullscreen &nbsp; H · hide chrome &nbsp; +/- · sensitivity<span id="macMediaHint" hidden> &nbsp; Space · play/pause &nbsp; ←/→ · skip</span>
+      </p>
+
+      <aside class="track-popup crt-panel" id="trackPopup" aria-live="polite" aria-atomic="true">
+        <span class="track-popup-label">Now Playing</span>
+        <span class="track-popup-text" id="trackPopupText">No metadata</span>
+      </aside>
+
+      <section class="top-controls crt-panel" id="topControls" aria-label="Quick controls" aria-hidden="true">
+        <div class="top-controls-handle" aria-hidden="true"></div>
+        <header class="top-controls-header">
+          <div>
+            <span class="library-kicker">Now Playing</span>
+            <h2 class="top-controls-title" id="topControlsTitle">Choose a track</h2>
+            <p class="library-meta top-controls-artist" id="topControlsArtist"></p>
+          </div>
+          <button id="topControlsClose" type="button" aria-label="Close quick controls">×</button>
+        </header>
+        <div
+          class="top-controls-progress"
+          id="topControlsProgress"
+          role="slider"
+          aria-label="Seek"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="top-controls-progress-fill" id="topControlsProgressFill"></div>
+        </div>
+        <div class="top-controls-transport" aria-label="Transport controls">
+          <button class="transport-button" id="topControlsSettings" type="button" aria-label="Visualizer settings">⚙</button>
+          <button class="transport-button" id="topControlsPrev" type="button" aria-label="Previous track">‹</button>
+          <button class="transport-button player-toggle" id="topControlsToggle" type="button" aria-label="Play or pause">▶</button>
+          <button class="transport-button" id="topControlsNext" type="button" aria-label="Next track">›</button>
+          <button class="transport-button" id="topControlsQueue" type="button" aria-label="Open up next queue">▤</button>
+        </div>
+        <div class="top-controls-actions">
+          <button class="top-controls-action" id="topControlsLibrary" type="button">Library</button>
+          <button class="top-controls-action" id="topControlsMic" type="button">Microphone</button>
+        </div>
+      </section>
+
+      <section class="mobile-player playback-dock crt-panel" id="mobilePlayer" aria-label="Music player">
+        <div
+          class="now-playing-progress"
+          id="nowPlayingProgress"
+          role="slider"
+          aria-label="Seek"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
+          <div class="now-playing-progress-fill" id="nowPlayingProgressFill"></div>
+        </div>
+        <div class="now-playing-row" id="nowPlayingBar">
+          <button class="now-playing" id="libraryToggle" type="button" aria-expanded="false" aria-label="Open music library">
+            <div class="now-playing-marquee">
+              <div class="now-playing-marquee-inner" id="nowPlayingMarquee">
+                <span class="now-playing-title" id="nowPlayingTitle">Choose a track</span>
+                <span class="now-playing-title now-playing-title-duplicate" aria-hidden="true"></span>
+              </div>
+            </div>
+          </button>
+          <span class="now-playing-remaining" id="nowPlayingRemaining" aria-label="Time remaining">--:--</span>
+        </div>
+        <div class="player-controls" aria-label="Player controls">
+          <button class="transport-button" id="settingsButton" type="button" aria-label="Visualizer settings" aria-expanded="false">⚙</button>
+          <button class="transport-button shuffle-button" id="playerShuffle" type="button" aria-label="Shuffle" aria-pressed="false">⇄</button>
+          <button class="transport-button" id="playerPrev" type="button" aria-label="Previous track">‹</button>
+          <button class="transport-button player-toggle" id="playerToggle" type="button" aria-label="Play or pause">▶</button>
+          <button class="transport-button" id="playerNext" type="button" aria-label="Next track">›</button>
+          <button class="transport-button" id="playerQueue" type="button" aria-label="Open up next queue" hidden>▤</button>
+          <button class="library-button" id="libraryButton" type="button" aria-label="Open music library">≡</button>
+        </div>
+      </section>
+
+      <section class="music-library crt-panel" id="musicLibrary" aria-label="Music library" data-view="playlists">
+        <header class="library-header">
+          <div>
+            <span class="library-kicker">Music Library</span>
+            <h2 id="libraryTitle">Playlists</h2>
+            <p class="library-meta" id="libraryMeta">Loading catalog…</p>
+          </div>
+          <div class="library-header-actions">
+            <button id="libraryQueue" type="button" aria-label="Open up next queue">
+              ▤<span class="queue-badge" id="queueBadge" hidden>0</span>
+            </button>
+            <button id="librarySearch" type="button" aria-label="Search all artists and tracks">⌕</button>
+            <button id="libraryBack" type="button" aria-label="Back to playlists" hidden>‹</button>
+            <button id="libraryClose" type="button" aria-label="Close music library">×</button>
+          </div>
+        </header>
+        <div class="playlist-rail" id="playlistRail" role="list" aria-label="Playlists"></div>
+        <input
+          id="trackSearch"
+          type="search"
+          placeholder="Search artists and titles…"
+          aria-label="Search artists and track titles"
+          autocomplete="off"
+          enterkeyhint="search"
+        />
+        <div class="track-list" id="trackList" role="list"></div>
+        <button class="microphone-button" id="microphoneButton" type="button">Use microphone</button>
+      </section>
+    </main>
+
+    <script type="module" src="/static/visualizer.js"></script>
+  </body>
+</html>

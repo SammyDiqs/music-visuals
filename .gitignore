@@ -1,0 +1,26 @@
+__pycache__/
+.venv/
+node_modules/
+.DS_Store
+.pyinstaller/
+build/
+dist/
+*.spec
+frames/
+*.mp4
+song.mp3
+test_song.wav
+
+# Local secrets
+.env
+.env.*
+!.env.example
+data/spotify_tokens.json
+
+# Generated short-lived R2 catalog
+ios/RetroScope/catalog.json
+
+# Generated live catalog configuration
+ios/RetroScope/RemoteCatalogConfig.plist
+worker/.dev.vars
+/ios

@@ -1,0 +1,30 @@
+[project]
+name = "laptop-audio-visualizer"
+version = "0.1.0"
+description = "A local Python audio monitor that opens a browser tab with a live music visualizer."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+  "numpy>=1.26",
+  "sounddevice>=0.4.6",
+  "pywebview>=5.4",
+]
+
+[project.optional-dependencies]
+offline = [
+  "librosa>=0.10.0",
+  "opencv-python>=4.8.0",
+  "moviepy>=2.0.0",
+]
+build = [
+  "pyinstaller>=6.0",
+]
+
+[project.scripts]
+music-visualizer = "audio_visualizer.__main__:main"
+music-visualizer-app = "audio_visualizer.desktop:main"
+music-visualizer-build-app = "build_macos_app:main"
+
+[tool.ruff]
+line-length = 100
+

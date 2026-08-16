@@ -1,0 +1,9 @@
+{
+  "scripts": {
+    "dev": "if [ -x .venv/bin/python ]; then .venv/bin/python -m audio_visualizer --spotify --open start; else python3 -m audio_visualizer --spotify --open start; fi"
+  },
+  "devDependencies": {
+    "butterchurn": "^2.6.7",
+    "butterchurn-presets": "^2.4.7"
+  }
+}
